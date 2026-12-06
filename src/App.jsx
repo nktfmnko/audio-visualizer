@@ -65,7 +65,12 @@ export default function App() {
         setCurrentTrack(track);
         setCurrentTime(0);
         setDuration(0);
-        setTimeout(() => initAndPlay(), 50);
+
+        const audio = audioRef.current;
+        if (audio && track?.previewUrl) {
+            audio.src = track.previewUrl;
+            initAndPlay();
+        }
     }
 
     function handleEqChange(newEq) {
@@ -102,7 +107,6 @@ export default function App() {
             <audio
                 ref={audioRef}
                 crossOrigin="anonymous"
-                src={currentTrack?.previewUrl || ''}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
                 onEnded={() => setIsPlaying(false)}

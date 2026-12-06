@@ -5,6 +5,32 @@ const PRESETS = {
     Nightcore: {eq: {bass: 2, mid: 2, treble: 6}, speed: 1.25, preservePitch: false},
 };
 
+const EQ_CONTROLS = [
+    {key: 'bass', label: 'Басы (150 Гц)'},
+    {key: 'mid', label: 'Середина (1 кГц)'},
+    {key: 'treble', label: 'Верха (4 кГц)'},
+];
+
+function formatDb(value) {
+    return `${value > 0 ? `+${value}` : value} дБ`;
+}
+
+function RangeSlider({label, valueText, min, max, step, value, onChange}) {
+    return (
+        <label className="slider-row">
+            <span>{label}: {valueText}</span>
+            <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(e) => onChange(Number(e.target.value))}
+            />
+        </label>
+    );
+}
+
 export function AudioControls({
                                   eq,
                                   onEqChange,
@@ -23,56 +49,31 @@ export function AudioControls({
         <div className="panel controls-grid">
             <div>
                 <h3>Эквалайзер (дБ)</h3>
-                <label className="slider-row">
-                    <span>Басы (150 Гц): {eq.bass > 0 ? `+${eq.bass}` : eq.bass} дБ</span>
-                    <input
-                        type="range"
-                        min="-15"
-                        max="15"
-                        step="1"
-                        value={eq.bass}
-                        onChange={(e) => onEqChange({...eq, bass: Number(e.target.value)})}
+                {EQ_CONTROLS.map(({key, label}) => (
+                    <RangeSlider
+                        key={key}
+                        label={label}
+                        valueText={formatDb(eq[key])}
+                        min={-15}
+                        max={15}
+                        step={1}
+                        value={eq[key]}
+                        onChange={(val) => onEqChange({...eq, [key]: val})}
                     />
-                </label>
-
-                <label className="slider-row">
-                    <span>Середина (1 кГц): {eq.mid > 0 ? `+${eq.mid}` : eq.mid} дБ</span>
-                    <input
-                        type="range"
-                        min="-15"
-                        max="15"
-                        step="1"
-                        value={eq.mid}
-                        onChange={(e) => onEqChange({...eq, mid: Number(e.target.value)})}
-                    />
-                </label>
-
-                <label className="slider-row">
-                    <span>Верха (4 кГц): {eq.treble > 0 ? `+${eq.treble}` : eq.treble} дБ</span>
-                    <input
-                        type="range"
-                        min="-15"
-                        max="15"
-                        step="1"
-                        value={eq.treble}
-                        onChange={(e) => onEqChange({...eq, treble: Number(e.target.value)})}
-                    />
-                </label>
+                ))}
             </div>
 
             <div>
                 <h3>Скорость и тональность</h3>
-                <label className="slider-row">
-                    <span>Скорость: {speed.toFixed(2)}x</span>
-                    <input
-                        type="range"
-                        min="0.5"
-                        max="1.5"
-                        step="0.05"
-                        value={speed}
-                        onChange={(e) => onSpeedChange(Number(e.target.value))}
-                    />
-                </label>
+                <RangeSlider
+                    label="Скорость"
+                    valueText={`${speed.toFixed(2)}x`}
+                    min={0.5}
+                    max={1.5}
+                    step={0.05}
+                    value={speed}
+                    onChange={onSpeedChange}
+                />
 
                 <label className="checkbox-row">
                     <input
@@ -80,7 +81,7 @@ export function AudioControls({
                         checked={preservePitch}
                         onChange={(e) => onPreservePitchChange(e.target.checked)}
                     />
-                    Сохранять тональность (выключи для Slowed / Nightcore)
+                    Сохранять тональность
                 </label>
 
                 <div className="presets-row">

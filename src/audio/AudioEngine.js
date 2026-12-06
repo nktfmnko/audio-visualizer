@@ -9,7 +9,7 @@ export class AudioEngine {
 
     init(audioElement) {
         if (this.ctx) {
-            if (this.ctx.statr === 'suspended') this.ctx.resume();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
             return;
         }
 

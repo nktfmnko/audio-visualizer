@@ -2,6 +2,22 @@ import {useState} from "react";
 import {Search, Upload} from "lucide-react";
 import {searchTracks} from "../api/itunes.js";
 
+function TrackItem({track, isActive, onSelect}) {
+    return (
+        <button
+            type="button"
+            className={`track-item ${isActive ? 'active' : ''}`}
+            onClick={() => onSelect(track)}
+        >
+            <img src={track.artwork} alt={track.title}/>
+            <div className="track-meta">
+                <strong>{track.title}</strong>
+                <span>{track.artist}</span>
+            </div>
+        </button>
+    );
+}
+
 export function SearchPanel({onSelectTrack, currentTrackId}) {
     const [query, setQuery] = useState('');
     const [tracks, setTracks] = useState([]);
@@ -61,21 +77,18 @@ export function SearchPanel({onSelectTrack, currentTrackId}) {
 
             {error && <p className="error-text">{error}</p>}
 
-            <div className="track-list">
-                {tracks.map((track) => (
-                    <button
-                        key={track.id}
-                        className={`track-item ${track.id === currentTrackId ? 'active' : ''}`}
-                        onClick={() => onSelectTrack(track)}
-                    >
-                        <img src={track.artwork} alt={track.title}/>
-                        <div className="track-meta">
-                            <strong>{track.title}</strong>
-                            <span>{track.artist}</span>
-                        </div>
-                    </button>
-                ))}
-            </div>
+            {tracks.length > 0 && (
+                <div className="track-list">
+                    {tracks.map((track) => (
+                        <TrackItem
+                            key={track.id}
+                            track={track}
+                            isActive={track.id === currentTrackId}
+                            onSelect={onSelectTrack}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
